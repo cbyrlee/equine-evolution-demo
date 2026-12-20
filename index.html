@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Equine Evolution — Phase 1 Interactive Concept</title>
+<style>
+  :root {
+    --bg: #0f1c15;
+    --surface: #172920;
+    --surface2: #1f362a;
+    --border: #2e4c3c;
+    --gold: #d4a65a;
+    --gold-soft: rgba(212,166,90,0.16);
+    --cream: #f6f2ea;
+    --muted: #9eb5a7;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.45; padding-bottom: 86px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--gold), #9f7332);
+    color: #131c16; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 900;
+  }
+  .logo h1 { margin: 0; font-size: 1.08rem; letter-spacing: 0.01em; }
+  .logo span { display: block; font-size: 0.7rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .pill {
+    font-size: 0.66rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold);
+  }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .section-title { margin: 0 0 4px; font-size: 1.02rem; }
+  .sub { margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); }
+  .disclaimer {
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4);
+    color: #fde68a; border-radius: 11px; padding: 9px 11px; font-size: 0.74rem; margin-bottom: 12px;
+  }
+  .horse-stage {
+    position: relative; background: radial-gradient(circle at center, #223b2e, #122119);
+    border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px;
+    margin-bottom: 12px; text-align: center;
+  }
+  .horse-svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+  .hotspot { cursor: pointer; transition: transform .15s; transform-box: fill-box; transform-origin: center; }
+  .hotspot:hover { transform: scale(1.16); }
+  .hotspot circle.ring { fill: rgba(212,166,90,0.22); stroke: var(--gold); stroke-width: 2; }
+  .hotspot.selected circle.ring { fill: rgba(212,166,90,0.55); stroke: #fff; stroke-width: 2.5; }
+  .hotspot circle.core { fill: var(--gold); }
+  .zone-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+  .chip {
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 11px; font-size: 0.75rem; font-weight: 800; cursor: pointer;
+  }
+  .chip.active { background: var(--gold); color: #131c16; border-color: var(--gold); }
+  .q-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-top: 10px; }
+  .q-title { font-size: 0.88rem; font-weight: 800; margin: 0 0 8px; color: var(--gold); }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; background: var(--surface);
+    color: var(--cream); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 7px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .opt-btn:hover { border-color: var(--gold); }
+  .result-card { border-radius: 14px; padding: 13px; margin-top: 10px; border: 1.5px solid; }
+  .res-green { background: rgba(34,197,94,0.12); border-color: var(--green); }
+  .res-yellow { background: rgba(245,158,11,0.14); border-color: var(--yellow); }
+  .res-red { background: rgba(239,68,68,0.16); border-color: var(--red); }
+  .res-badge { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; display: inline-block; padding: 2px 9px; border-radius: 999px; }
+  .res-green .res-badge { background: var(--green); color: #052e16; }
+  .res-yellow .res-badge { background: var(--yellow); color: #271502; }
+  .res-red .res-badge { background: var(--red); color: #fff; }
+  input, select {
+    width: 100%; background: var(--surface2); color: var(--cream);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    font-size: 0.88rem; font-family: inherit; outline: none; margin-bottom: 9px;
+  }
+  input:focus { border-color: var(--gold); }
+  .pro-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 13px;
+    padding: 12px; margin-bottom: 9px;
+  }
+  .pro-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .pro-name { font-weight: 800; font-size: 0.94rem; }
+  .pro-role { font-size: 0.72rem; color: var(--gold); font-weight: 800; text-transform: uppercase; }
+  .pro-meta { font-size: 0.77rem; color: var(--muted); margin: 4px 0 9px; }
+  .btn {
+    background: var(--gold); color: #131c16; border: none; border-radius: 10px;
+    padding: 9px 13px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-ghost {
+    background: var(--surface); color: var(--cream); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .brag-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 13px;
+    padding: 12px; margin-bottom: 9px;
+  }
+  .ribbon { display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); margin-bottom: 6px; }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    background: rgba(15,28,21,0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); padding: 8px 10px;
+  }
+  .nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .nav-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    border-radius: 11px; padding: 7px 4px; font-size: 0.74rem; font-weight: 800;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .nav-btn.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+  .toast {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #131c16; font-weight: 800; font-size: 0.8rem;
+    padding: 8px 15px; border-radius: 999px; display: none; z-index: 99; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">EE</div>
+      <div>
+        <h1>Equine Evolution</h1>
+        <span>Phase 1 Live Concept Preview</span>
+      </div>
+    </div>
+    <span class="pill">Interactive Demo</span>
+  </header>
+  <div style="background:rgba(212,166,90,0.12); border:1px solid rgba(212,166,90,0.38); border-radius:12px; padding:9px 12px; margin-bottom:12px; font-size:0.78rem; color:#f6f2ea;">
+    <strong style="color:#d4a65a;">Start here:</strong> Tap any glowing gold dot on the horse below to test the Symptom Guide, or use the 3 tabs at the bottom to explore the Local Pro Directory and Show Board.
+  </div>
+
+  <!-- TAB 1: SYMPTOM CHECKER -->
+  <section class="tab-view active" id="view_check">
+    <div class="card">
+      <h2 class="section-title">Interactive Horse Symptom Guide</h2>
+      <p class="sub">Tap any glowing spot on the horse (or pick a zone below) to run a quick triage check.</p>
+      <div class="disclaimer">
+        <strong>Educational Triage Only:</strong> Not a veterinary diagnosis. If your horse is thrashing, bleeding heavily, struggling to breathe, or non-weight-bearing, call an equine veterinarian immediately.
+      </div>
+      <div class="horse-stage">
+        <svg class="horse-svg" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- Clean stylized horse silhouette -->
+          <path d="M88,92 C98,64 115,40 132,26 L138,14 L145,26 C158,28 168,38 175,52 C196,60 226,64 264,62 C292,60 318,70 330,90 C342,102 350,125 352,155 C342,140 336,125 330,118 L322,162 L328,218 L314,218 L305,168 L292,168 L298,218 L284,218 L272,152 C245,158 205,158 174,148 L166,218 L152,218 L154,158 L140,162 L134,218 L120,218 L126,144 C112,130 104,112 96,104 L68,112 C58,113 52,105 56,96 L78,76 Z"
+            fill="#284637" stroke="#6d8f7b" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Tappable Hotspots -->
+          <g class="hotspot" id="hs_head" onclick="selectZone('head')">
+            <circle class="ring" cx="76" cy="92" r="14"/><circle class="core" cx="76" cy="92" r="5"/>
+          </g>
+          <g class="hotspot" id="hs_neck" onclick="selectZone('neck')">
+            <circle class="ring" cx="122" cy="78" r="14"/><circle class="core" cx="122" cy="78" r="5"/>
+          </g>
+          <g class="hotspot" id="hs_back" onclick="selectZone('back')">
+            <circle class="ring" cx="222" cy="72" r="14"/><circle class="core" cx="222" cy="72" r="5"/>
+          </g>
+          <g class="hotspot" id="hs_belly" onclick="selectZone('belly')">
+            <circle class="ring" cx="226" cy="136" r="15"/><circle class="core" cx="226" cy="136" r="5"/>
+          </g>
+          <g class="hotspot" id="hs_frontleg" onclick="selectZone('frontleg')">
+            <circle class="ring" cx="144" cy="196" r="14"/><circle class="core" cx="144" cy="196" r="5"/>
+          </g>
+          <g class="hotspot" id="hs_hind" onclick="selectZone('hind')">
+            <circle class="ring" cx="304" cy="132" r="14"/><circle class="core" cx="304" cy="132" r="5"/>
+          </g>
+        </svg>
+        <div class="zone-chips">
+          <button class="chip" id="zc_head" onclick="selectZone('head')">Head &amp; Eyes</button>
+          <button class="chip" id="zc_neck" onclick="selectZone('neck')">Neck &amp; Breathing</button>
+          <button class="chip" id="zc_back" onclick="selectZone('back')">Back &amp; Withers</button>
+          <button class="chip" id="zc_belly" onclick="selectZone('belly')">Belly / Colic</button>
+          <button class="chip" id="zc_frontleg" onclick="selectZone('frontleg')">Legs &amp; Hooves</button>
+          <button class="chip" id="zc_hind" onclick="selectZone('hind')">Hindquarters</button>
+        </div>
+      </div>
+      <div id="triageFlow"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRO DIRECTORY -->
+  <section class="tab-view" id="view_dir">
+    <div class="card">
+      <h2 class="section-title">Local Equine Pro Directory</h2>
+      <p class="sub">Find trusted vets, farriers, trainers, and bodyworkers near your barn.</p>
+      <input id="proSearch" placeholder="Search by name, specialty, or town..." oninput="renderPros()">
+      <div class="zone-chips" style="justify-content:flex-start; margin:0 0 12px;">
+        <button class="chip active" onclick="filterPros('All', this)">All</button>
+        <button class="chip" onclick="filterPros('Vet', this)">Vets</button>
+        <button class="chip" onclick="filterPros('Farrier', this)">Farriers</button>
+        <button class="chip" onclick="filterPros('Trainer', this)">Trainers</button>
+        <button class="chip" onclick="filterPros('Therapist', this)">Therapists</button>
+      </div>
+      <div id="proList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHOW BOARD & BRAG RIGHTS -->
+  <section class="tab-view" id="view_shows">
+    <div class="card">
+      <h2 class="section-title">Horse Show Board &amp; Bragging Rights</h2>
+      <p class="sub">Local show dates, clinic openings, and barn wins.</p>
+      <div id="showList"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" id="nb_check" onclick="openTab('check')"><span>🩺</span><span>Symptom Guide</span></button>
+    <button class="nav-btn" id="nb_dir" onclick="openTab('dir')"><span>📍</span><span>Pro Directory</span></button>
+    <button class="nav-btn" id="nb_shows" onclick="openTab('shows')"><span>🏆</span><span>Shows &amp; Brags</span></button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const ZONES = {
+  head: {
+    name: "Head & Eyes",
+    q: "What are you noticing around the head or eyes?",
+    options: [
+      { label: "Squinting, cloudy eye, or sudden tearing", level: "red", title: "RED — Urgent Vet Call", body: "Eye injuries in horses escalate fast (corneal ulcers can worsen in hours). Keep the horse out of bright sun, do NOT apply leftover ointments, and call your equine vet today." },
+      { label: "Mild clear nasal drip, eating normally, no fever", level: "green", title: "GREEN — Monitor at Barn", body: "Likely dust, hay irritation, or mild allergies. Check rectal temp (normal: 99–101°F), soak dusty hay, and monitor for 24 hours." },
+      { label: "Thick yellow/green discharge or swollen jaw lymph nodes", level: "yellow", title: "YELLOW — Isolate & Schedule Vet", body: "Could indicate an infection (such as strangles or sinusitis). Separate from other horses, disinfect buckets, take temperature, and call your vet to schedule an exam." }
+    ]
+  },
+  belly: {
+    name: "Belly / Colic Watch",
+    q: "How is your horse acting right now?",
+    options: [
+      { label: "Repeatedly rolling, thrashing, sweating, or high heart rate (>60 bpm)", level: "red", title: "RED — Emergency Colic Alert", body: "Call your equine vet immediately and prepare trailer transport if advised. Remove all feed/hay, keep yourself safe, and only walk gently if the horse stays calm." },
+      { label: "Pawing, looking at flank, quiet, or skipping dinner", level: "yellow", title: "YELLOW — Call Vet Soon", body: "Early colic signs. Pull grain and hay immediately, check gums (should be moist pink), listen for gut sounds, take vitals, and call your vet for guidance before giving Banamine." },
+      { label: "Normal manure, eating well, mild gas after turnout change", level: "green", title: "GREEN — Routine Watch", body: "Keep fresh water available, transition pasture/hay slowly, and recheck manure output and appetite in a few hours." }
+    ]
+  },
+  frontleg: {
+    name: "Legs & Hooves",
+    q: "How is the horse bearing weight on the leg?",
+    options: [
+      { label: "Refusing to put weight on the hoof or deep puncture near a joint", level: "red", title: "RED — Urgent Vet / Emergency", body: "Non-weight-bearing lameness can be a severe abscess, fracture, or joint sepsis. Keep the horse still in a stall, do NOT pull out a penetrating nail before the vet sees it, and call immediately." },
+      { label: "Warm hoof, bounding digital pulse, or mild limp at trot", level: "yellow", title: "YELLOW — Call Vet or Farrier", body: "Common with hoof abscesses, stone bruises, or early laminitis. Cold-hose if swollen, restrict lush grass, and schedule your vet or farrier promptly." },
+      { label: "Slight windpuff / stocking up after stall rest, walking sound", level: "green", title: "GREEN — Monitor & Gentle Turnout", body: "Mild fluid retention often improves with hand-walking or turnout. Monitor for heat, pain, or lameness." }
+    ]
+  },
+  back: {
+    name: "Back & Withers",
+    q: "When does the horse show discomfort?",
+    options: [
+      { label: "Open saddle sore with heat, pus, or deep swelling", level: "yellow", title: "YELLOW — Pause Riding & Call Vet", body: "Keep all tack off the area, gently clean with vet-approved wash, and have a vet inspect for deeper infection or fistulous withers." },
+      { label: "Flattening ears or flinching when saddled / girthed", level: "yellow", title: "YELLOW — Check Saddle Fit & Ulcers", body: "Take a break from riding and schedule a saddle fitter, equine bodyworker, or vet check (girthiness often links to saddle pinch or gastric ulcers)." },
+      { label: "Mild stiffness at start of ride that warms out quickly", level: "green", title: "GREEN — Longer Warm-Up & Track", body: "Add 10 minutes of long-and-low walk warm-up and gentle stretches. If stiffness persists over a week, book a vet/chiro check." }
+    ]
+  },
+  neck: {
+    name: "Neck & Breathing",
+    q: "What are you seeing?",
+    options: [
+      { label: "Choking: green feed/saliva pouring from nostrils, coughing hard", level: "red", title: "RED — Call Vet Immediately", body: "Suspected esophageal choke. Remove ALL food and water right away, keep the horse's head low and calm, and call your equine vet immediately to prevent aspiration pneumonia." },
+      { label: "Coughing during work or elevated breathing at rest", level: "yellow", title: "YELLOW — Vet Check Recommended", body: "Check resting breaths (normal: 8–16/min) and temperature. Could be equine asthma or respiratory infection—call your vet before working the horse." },
+      { label: "Occasional single cough on dusty arena footing", level: "green", title: "GREEN — Manage Dust", body: "Wet arena footing or steam/soak hay and monitor if coughing increases." }
+    ]
+  },
+  hind: {
+    name: "Hindquarters",
+    q: "What looks off in the hindquarters?",
+    options: [
+      { label: "Sudden stiff, cramped muscles, sweating, dark urine after work", level: "red", title: "RED — Tying-Up Emergency", body: "STOP moving the horse immediately. Offer water, blanket if chilled, and call your equine vet right away." },
+      { label: "Swollen hock or dragging hind toe", level: "yellow", title: "YELLOW — Schedule Lameness Exam", body: "Give stall/small-paddock rest and schedule an equine vet lameness evaluation before riding again." },
+      { label: "Minor kick scrape, superficial hair loss, walking sound", level: "green", title: "GREEN — Basic First Aid", body: "Rinse clean with saline, apply light wound gel, and check daily for heat or swelling." }
+    ]
+  }
+};
+
+const PROS = [
+  { name: "Dr. Hannah Mercer, DVM", role: "Vet", dist: "6 miles", rating: "4.9 (42 reviews)", note: "24/7 Equine Mobile & Lameness • Emergency On-Call" },
+  { name: "Colt Bennett, CJF", role: "Farrier", dist: "9 miles", rating: "5.0 (61 reviews)", note: "Therapeutic Shoeing, Barefoot Trims & Laminitis Care" },
+  { name: "Sierra Vance Horsemanship", role: "Trainer", dist: "12 miles", rating: "4.8 (29 reviews)", note: "Colt Starting, Confidence Building & Ranch Versatility" },
+  { name: "Ridgeview Equine Bodywork", role: "Therapist", dist: "14 miles", rating: "4.9 (34 reviews)", note: "Certified Equine Massage, PEMF & Saddle-Fit Checks" },
+];
+
+const SHOWS = [
+  { badge: "UPCOMING SHOW • SAT JAN 10", title: "Winter Open Ranch & Barrel Classic", meta: "Tri-County Arena • Entries open till Jan 8 • $1,500 Added", likes: 24 },
+  { badge: "🏆 BRAGGING RIGHTS", title: "Maple & Jess took 1st in Novice Trail!", meta: "Posted 2h ago • First show back after 6 months of rehab — clean pattern!", likes: 47 },
+  { badge: "CLINIC SPOT OPEN", title: "2-Day Liberty & Groundwork Clinic", meta: "Cedar Creek Stables • 3 rider spots + unlimited auditors", likes: 19 },
+];
+
+let proFilter = "All";
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2300);
+}
+
+function openTab(name) {
+  ['check','dir','shows'].forEach(k => {
+    document.getElementById('view_' + k).classList.toggle('active', k === name);
+    document.getElementById('nb_' + k).classList.toggle('active', k === name);
+  });
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+
+function selectZone(z) {
+  Object.keys(ZONES).forEach(k => {
+    document.getElementById('hs_' + k).classList.toggle('selected', k === z);
+    document.getElementById('zc_' + k).classList.toggle('active', k === z);
+  });
+  const data = ZONES[z];
+  const el = document.getElementById('triageFlow');
+  el.innerHTML = `
+    <div class="q-box">
+      <div class="q-title">${data.name} — ${data.q}</div>
+      ${data.options.map((o, idx) => `<button class="opt-btn" onclick="showResult('${z}', ${idx})">${o.label}</button>`).join('')}
+      <div id="resOut"></div>
+    </div>
+  `;
+}
+
+function showResult(z, idx) {
+  const o = ZONES[z].options[idx];
+  document.getElementById('resOut').innerHTML = `
+    <div class="result-card res-${o.level}">
+      <span class="res-badge">${o.title}</span>
+      <div style="font-size:0.86rem; margin-bottom:10px;">${o.body}</div>
+      <button class="btn" onclick="openTab('dir')">Find a Local Equine Vet →</button>
+    </div>
+  `;
+}
+
+function filterPros(role, btn) {
+  proFilter = role;
+  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderPros();
+}
+
+function renderPros() {
+  const q = (document.getElementById('proSearch').value || '').toLowerCase();
+  const list = PROS.filter(p => (proFilter === 'All' || p.role === proFilter) && (p.name + p.role + p.note).toLowerCase().includes(q));
+  document.getElementById('proList').innerHTML = list.map(p => `
+    <div class="pro-card">
+      <div class="pro-top">
+        <div>
+          <div class="pro-role">${p.role} • ${p.dist}</div>
+          <div class="pro-name">${p.name}</div>
+        </div>
+        <span style="font-size:0.78rem; color:var(--gold); font-weight:800;">★ ${p.rating}</span>
+      </div>
+      <div class="pro-meta">${p.note}</div>
+      <div style="display:flex; gap:7px;">
+        <button class="btn" style="flex:1;" onclick="showToast('Message drawer opens for ${p.name} in live app!')">Message Pro</button>
+        <button class="btn-ghost" onclick="showToast('Saved ${p.name} to Barn Contacts!')">Save</button>
+      </div>
+    </div>
+  `).join('') || '<p class="sub" style="text-align:center;">No matching pros in demo list.</p>';
+}
+
+function renderShows() {
+  document.getElementById('showList').innerHTML = SHOWS.map((s, i) => `
+    <div class="brag-card">
+      <span class="ribbon">${s.badge}</span>
+      <div style="font-weight:800; font-size:0.95rem; margin-bottom:3px;">${s.title}</div>
+      <div class="pro-meta" style="margin-bottom:8px;">${s.meta}</div>
+      <button class="btn-ghost" onclick="likeShow(${i})">👏 Cheer (${s.likes})</button>
+    </div>
+  `).join('');
+}
+
+function likeShow(i) {
+  SHOWS[i].likes++;
+  renderShows();
+  showToast('Cheered!');
+}
+
+selectZone('belly');
+renderPros();
+renderShows();
+</script>
+</body>
+</html>
