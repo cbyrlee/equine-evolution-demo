@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Equine Evolution — Phase 1 Interactive Concept</title>
+<meta name="theme-color" content="#0f1c15">
+<title>Equine Evolution — Interactive App Preview</title>
 <style>
   :root {
-    --bg: #0f1c15;
-    --surface: #172920;
-    --surface2: #1f362a;
-    --border: #2e4c3c;
+    --bg: #0e1913;
+    --surface: #15261d;
+    --surface2: #1d3327;
+    --surface3: #243f31;
+    --border: #2f4e3d;
     --gold: #d4a65a;
     --gold-soft: rgba(212,166,90,0.16);
+    --gold-hi: #f0cf8d;
     --cream: #f6f2ea;
-    --muted: #9eb5a7;
+    --muted: #9ab2a4;
     --green: #22c55e;
     --yellow: #f59e0b;
     --red: #ef4444;
@@ -22,114 +25,259 @@
   body {
     margin: 0; background: var(--bg); color: var(--cream);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    line-height: 1.45; padding-bottom: 86px;
+    line-height: 1.45; padding-bottom: 90px;
   }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 14px 18px; }
+
+  /* Header */
   header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 4px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
   }
   .logo { display: flex; align-items: center; gap: 10px; }
   .logo-badge {
-    width: 36px; height: 36px; border-radius: 11px;
-    background: linear-gradient(135deg, var(--gold), #9f7332);
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold-hi), #9f7332);
     color: #131c16; display: flex; align-items: center; justify-content: center;
-    font-size: 1.2rem; font-weight: 900;
+    font-size: 1.05rem; font-weight: 900; letter-spacing: -0.02em;
+    box-shadow: 0 4px 14px rgba(212,166,90,0.25);
   }
   .logo h1 { margin: 0; font-size: 1.08rem; letter-spacing: 0.01em; }
-  .logo span { display: block; font-size: 0.7rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .logo span { display: block; font-size: 0.67rem; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; }
   .pill {
-    font-size: 0.66rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-    background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold);
+    font-size: 0.66rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold-hi); border: 1px solid var(--gold);
+    white-space: nowrap; cursor: pointer;
   }
+
+  /* Horse switcher strip */
+  .horse-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 8px 10px; margin-bottom: 12px;
+  }
+  .horse-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .horse-pill {
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+  }
+  .horse-pill.active { background: var(--gold); color: #131c16; border-color: var(--gold); }
+
+  /* Tabs & Subtabs */
   .tab-view { display: none; }
-  .tab-view.active { display: block; }
+  .tab-view.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .subtabs {
+    display: grid; gap: 6px; margin-bottom: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 13px; padding: 5px;
+  }
+  .subtabs.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .subtabs.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .subtab-btn {
+    background: transparent; color: var(--muted); border: none; border-radius: 9px;
+    padding: 8px 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer;
+  }
+  .subtab-btn.active { background: var(--gold); color: #131c16; }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
+
+  /* Cards & Typography */
   .card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 16px; padding: 14px; margin-bottom: 12px;
   }
-  .section-title { margin: 0 0 4px; font-size: 1.02rem; }
-  .sub { margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); }
+  .card-gold {
+    background: linear-gradient(155deg, #1b3125, #13231a);
+    border: 1.5px solid var(--gold);
+  }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .section-title { margin: 0; font-size: 1rem; font-weight: 800; }
+  .sub { margin: 0 0 11px; font-size: 0.79rem; color: var(--muted); }
+  .eyebrow { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 3px; }
+
+  .tag {
+    display: inline-block; font-size: 0.65rem; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 0.05em; padding: 2px 8px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold-hi); border: 1px solid rgba(212,166,90,0.5);
+  }
+  .tag-green { background: rgba(34,197,94,0.16); color: #86efac; border-color: rgba(34,197,94,0.5); }
+  .tag-red { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.55); }
+  .tag-yellow { background: rgba(245,158,11,0.16); color: #fde68a; border-color: rgba(245,158,11,0.5); }
+
   .disclaimer {
-    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4);
-    color: #fde68a; border-radius: 11px; padding: 9px 11px; font-size: 0.74rem; margin-bottom: 12px;
+    background: rgba(245,158,11,0.11); border: 1px solid rgba(245,158,11,0.38);
+    color: #fde68a; border-radius: 11px; padding: 8px 11px; font-size: 0.73rem; margin-bottom: 11px;
   }
+
+  /* Quick launcher grid */
+  .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .quick-tile {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px; text-align: left; color: var(--cream); cursor: pointer;
+    transition: border-color .15s, transform .1s;
+  }
+  .quick-tile:active { transform: scale(0.98); }
+  .quick-tile:hover { border-color: var(--gold); }
+  .qt-icon { font-size: 1.25rem; margin-bottom: 4px; display: block; }
+  .qt-title { font-size: 0.84rem; font-weight: 800; margin-bottom: 2px; }
+  .qt-desc { font-size: 0.72rem; color: var(--muted); }
+
+  /* Vitals & Emergency Card */
+  .vitals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0; }
+  .vital-box {
+    background: rgba(14,25,19,0.55); border: 1px solid var(--border);
+    border-radius: 11px; padding: 8px 6px; text-align: center;
+  }
+  .vital-val { font-size: 0.95rem; font-weight: 900; color: var(--gold-hi); }
+  .vital-lbl { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+
+  /* Weather / Blanket Widget */
+  .slider-row { margin: 10px 0; }
+  .slider-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 11px; }
+  .chip {
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+  }
+  .chip.active { background: var(--gold); color: #131c16; border-color: var(--gold); }
+  .blanket-out {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 13px;
+    padding: 11px 12px;
+  }
+
+  /* Horse SVG */
   .horse-stage {
-    position: relative; background: radial-gradient(circle at center, #223b2e, #122119);
+    position: relative; background: radial-gradient(circle at center, #223b2e, #112018);
     border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px;
-    margin-bottom: 12px; text-align: center;
+    margin-bottom: 11px; text-align: center;
   }
-  .horse-svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+  .horse-svg { width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto; }
   .hotspot { cursor: pointer; transition: transform .15s; transform-box: fill-box; transform-origin: center; }
   .hotspot:hover { transform: scale(1.16); }
   .hotspot circle.ring { fill: rgba(212,166,90,0.22); stroke: var(--gold); stroke-width: 2; }
-  .hotspot.selected circle.ring { fill: rgba(212,166,90,0.55); stroke: #fff; stroke-width: 2.5; }
+  .hotspot.selected circle.ring { fill: rgba(212,166,90,0.58); stroke: #fff; stroke-width: 2.5; }
   .hotspot circle.core { fill: var(--gold); }
   .zone-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
-  .chip {
-    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
-    border-radius: 999px; padding: 6px 11px; font-size: 0.75rem; font-weight: 800; cursor: pointer;
-  }
-  .chip.active { background: var(--gold); color: #131c16; border-color: var(--gold); }
+
   .q-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-top: 10px; }
-  .q-title { font-size: 0.88rem; font-weight: 800; margin: 0 0 8px; color: var(--gold); }
+  .q-title { font-size: 0.86rem; font-weight: 800; margin: 0 0 8px; color: var(--gold-hi); }
   .opt-btn {
     display: block; width: 100%; text-align: left; background: var(--surface);
     color: var(--cream); border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 7px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    padding: 9px 11px; margin-bottom: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
   }
   .opt-btn:hover { border-color: var(--gold); }
-  .result-card { border-radius: 14px; padding: 13px; margin-top: 10px; border: 1.5px solid; }
+  .result-card { border-radius: 14px; padding: 12px; margin-top: 10px; border: 1.5px solid; }
   .res-green { background: rgba(34,197,94,0.12); border-color: var(--green); }
-  .res-yellow { background: rgba(245,158,11,0.14); border-color: var(--yellow); }
+  .res-yellow { background: rgba(245,158,11,0.13); border-color: var(--yellow); }
   .res-red { background: rgba(239,68,68,0.16); border-color: var(--red); }
-  .res-badge { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; display: inline-block; padding: 2px 9px; border-radius: 999px; }
+  .res-badge { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; display: inline-block; padding: 2px 9px; border-radius: 999px; }
   .res-green .res-badge { background: var(--green); color: #052e16; }
   .res-yellow .res-badge { background: var(--yellow); color: #271502; }
   .res-red .res-badge { background: var(--red); color: #fff; }
-  input, select {
+
+  /* Inputs & Buttons */
+  input[type="text"], input[type="date"], input[type="number"], textarea, select {
     width: 100%; background: var(--surface2); color: var(--cream);
     border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
-    font-size: 0.88rem; font-family: inherit; outline: none; margin-bottom: 9px;
+    font-size: 0.86rem; font-family: inherit; outline: none; margin-bottom: 9px;
   }
-  input:focus { border-color: var(--gold); }
-  .pro-card {
-    background: var(--surface2); border: 1px solid var(--border); border-radius: 13px;
-    padding: 12px; margin-bottom: 9px;
-  }
-  .pro-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .pro-name { font-weight: 800; font-size: 0.94rem; }
-  .pro-role { font-size: 0.72rem; color: var(--gold); font-weight: 800; text-transform: uppercase; }
-  .pro-meta { font-size: 0.77rem; color: var(--muted); margin: 4px 0 9px; }
+  input:focus, textarea:focus, select:focus { border-color: var(--gold); }
+  label.field-lbl { display: block; font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
   .btn {
     background: var(--gold); color: #131c16; border: none; border-radius: 10px;
-    padding: 9px 13px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    padding: 9px 13px; font-size: 0.81rem; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
+  .btn:active { transform: scale(0.98); }
   .btn-ghost {
-    background: var(--surface); color: var(--cream); border: 1px solid var(--border);
+    background: var(--surface2); color: var(--cream); border: 1px solid var(--border);
     border-radius: 10px; padding: 8px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   }
-  .brag-card {
+  .btn-danger {
+    background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.55);
+    border-radius: 10px; padding: 8px 11px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  /* Lists & Item Cards */
+  .item-card {
     background: var(--surface2); border: 1px solid var(--border); border-radius: 13px;
     padding: 12px; margin-bottom: 9px;
   }
-  .ribbon { display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); margin-bottom: 6px; }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .item-title { font-weight: 800; font-size: 0.93rem; }
+  .item-meta { font-size: 0.77rem; color: var(--muted); margin: 4px 0 8px; }
+
+  /* Vet Summary Box */
+  .vet-sheet {
+    background: #0b140f; border: 1.5px solid var(--gold); border-radius: 13px;
+    padding: 12px; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.77rem; white-space: pre-wrap; color: #e8efe9; line-height: 1.5;
+  }
+
+  /* Weed Scanner */
+  .plant-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .plant-btn {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; text-align: left; color: var(--cream); cursor: pointer;
+  }
+  .plant-btn.selected { border-color: var(--gold); background: var(--surface3); }
+  .upload-zone {
+    border: 1.5px dashed var(--gold); border-radius: 13px; padding: 14px;
+    text-align: center; background: rgba(212,166,90,0.06); margin-bottom: 11px; cursor: pointer;
+  }
+
+  /* Wallet / Coggins Pass */
+  .coggins-card {
+    background: linear-gradient(135deg, #1b3829, #102018);
+    border: 1.5px solid var(--gold); border-radius: 15px; padding: 14px;
+    position: relative; overflow: hidden; margin-bottom: 12px;
+  }
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .check-row.done { opacity: 0.62; }
+  .check-row.done .item-title { text-decoration: line-through; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5,10,7,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 120;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+    background: var(--surface); border: 1.5px solid var(--gold); border-radius: 18px; padding: 16px;
+  }
+
+  /* Bottom Nav */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
-    background: rgba(15,28,21,0.96); backdrop-filter: blur(12px);
-    border-top: 1px solid var(--border); padding: 8px 10px;
+    background: rgba(14,25,19,0.97); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); padding: 7px 6px 9px;
   }
-  .nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .nav-btn {
     background: transparent; color: var(--muted); border: 1px solid transparent;
-    border-radius: 11px; padding: 7px 4px; font-size: 0.74rem; font-weight: 800;
+    border-radius: 11px; padding: 6px 2px; font-size: 0.67rem; font-weight: 800;
     cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
-  .nav-btn.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+  .nav-btn .ni { font-size: 1.05rem; }
+  .nav-btn.active { background: var(--gold-soft); color: var(--gold-hi); border-color: var(--gold); }
+
   .toast {
-    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
-    background: var(--gold); color: #131c16; font-weight: 800; font-size: 0.8rem;
-    padding: 8px 15px; border-radius: 999px; display: none; z-index: 99; white-space: nowrap;
+    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #131c16; font-weight: 800; font-size: 0.79rem;
+    padding: 8px 16px; border-radius: 999px; display: none; z-index: 150;
+    white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
   }
 </style>
 </head>
@@ -140,68 +288,294 @@
       <div class="logo-badge">EE</div>
       <div>
         <h1>Equine Evolution</h1>
-        <span>Phase 1 Live Concept Preview</span>
+        <span>Full Interactive App Preview</span>
       </div>
     </div>
-    <span class="pill">Interactive Demo</span>
+    <button class="pill" onclick="openEmergencyModal()">🚨 Barn SOS</button>
   </header>
-  <div style="background:rgba(212,166,90,0.12); border:1px solid rgba(212,166,90,0.38); border-radius:12px; padding:9px 12px; margin-bottom:12px; font-size:0.78rem; color:#f6f2ea;">
-    <strong style="color:#d4a65a;">Start here:</strong> Tap any glowing gold dot on the horse below to test the Symptom Guide, or use the 3 tabs at the bottom to explore the Local Pro Directory and Show Board.
+
+  <!-- Active Horse Selector -->
+  <div class="horse-bar">
+    <div class="horse-pills" id="horsePills"></div>
+    <button class="btn-ghost" style="padding:5px 9px; font-size:0.72rem;" onclick="openEditHorseModal()">Edit Horse</button>
   </div>
 
-  <!-- TAB 1: SYMPTOM CHECKER -->
-  <section class="tab-view active" id="view_check">
-    <div class="card">
-      <h2 class="section-title">Interactive Horse Symptom Guide</h2>
-      <p class="sub">Tap any glowing spot on the horse (or pick a zone below) to run a quick triage check.</p>
-      <div class="disclaimer">
-        <strong>Educational Triage Only:</strong> Not a veterinary diagnosis. If your horse is thrashing, bleeding heavily, struggling to breathe, or non-weight-bearing, call an equine veterinarian immediately.
-      </div>
-      <div class="horse-stage">
-        <svg class="horse-svg" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
-          <!-- Clean stylized horse silhouette -->
-          <path d="M88,92 C98,64 115,40 132,26 L138,14 L145,26 C158,28 168,38 175,52 C196,60 226,64 264,62 C292,60 318,70 330,90 C342,102 350,125 352,155 C342,140 336,125 330,118 L322,162 L328,218 L314,218 L305,168 L292,168 L298,218 L284,218 L272,152 C245,158 205,158 174,148 L166,218 L152,218 L154,158 L140,162 L134,218 L120,218 L126,144 C112,130 104,112 96,104 L68,112 C58,113 52,105 56,96 L78,76 Z"
-            fill="#284637" stroke="#6d8f7b" stroke-width="2.5" stroke-linejoin="round"/>
-          <!-- Tappable Hotspots -->
-          <g class="hotspot" id="hs_head" onclick="selectZone('head')">
-            <circle class="ring" cx="76" cy="92" r="14"/><circle class="core" cx="76" cy="92" r="5"/>
-          </g>
-          <g class="hotspot" id="hs_neck" onclick="selectZone('neck')">
-            <circle class="ring" cx="122" cy="78" r="14"/><circle class="core" cx="122" cy="78" r="5"/>
-          </g>
-          <g class="hotspot" id="hs_back" onclick="selectZone('back')">
-            <circle class="ring" cx="222" cy="72" r="14"/><circle class="core" cx="222" cy="72" r="5"/>
-          </g>
-          <g class="hotspot" id="hs_belly" onclick="selectZone('belly')">
-            <circle class="ring" cx="226" cy="136" r="15"/><circle class="core" cx="226" cy="136" r="5"/>
-          </g>
-          <g class="hotspot" id="hs_frontleg" onclick="selectZone('frontleg')">
-            <circle class="ring" cx="144" cy="196" r="14"/><circle class="core" cx="144" cy="196" r="5"/>
-          </g>
-          <g class="hotspot" id="hs_hind" onclick="selectZone('hind')">
-            <circle class="ring" cx="304" cy="132" r="14"/><circle class="core" cx="304" cy="132" r="5"/>
-          </g>
-        </svg>
-        <div class="zone-chips">
-          <button class="chip" id="zc_head" onclick="selectZone('head')">Head &amp; Eyes</button>
-          <button class="chip" id="zc_neck" onclick="selectZone('neck')">Neck &amp; Breathing</button>
-          <button class="chip" id="zc_back" onclick="selectZone('back')">Back &amp; Withers</button>
-          <button class="chip" id="zc_belly" onclick="selectZone('belly')">Belly / Colic</button>
-          <button class="chip" id="zc_frontleg" onclick="selectZone('frontleg')">Legs &amp; Hooves</button>
-          <button class="chip" id="zc_hind" onclick="selectZone('hind')">Hindquarters</button>
+  <!-- ========================================================= -->
+  <!-- TAB 1: BARN HOME (EMERGENCY CARD + BLANKET ALERT + HUB)   -->
+  <!-- ========================================================= -->
+  <section class="tab-view active" id="view_barn">
+    <div class="card card-gold">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Works Offline • Zero Cell Signal Needed</div>
+          <h2 class="section-title" id="emCardTitle">Maverick — Barn Emergency Card</h2>
         </div>
+        <span class="tag tag-green">Offline Ready</span>
       </div>
-      <div id="triageFlow"></div>
+      <div class="vitals-grid" id="emVitalsGrid"></div>
+      <div class="item-meta" id="emMetaLine" style="margin-bottom:10px;"></div>
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" onclick="openEmergencyModal()">Open Fullscreen Lock Card</button>
+        <button class="btn-ghost" onclick="openTab('health','vet')">Text-to-Vet Sheet →</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Daily Barn Check-In</div>
+          <h2 class="section-title">Blanketing &amp; Colic-Weather Alert</h2>
+        </div>
+        <span class="tag" id="weatherBadge">Tonight</span>
+      </div>
+      <p class="sub">Slide tonight's temperature or tap barn conditions to test the live blanket calculator.</p>
+      <div class="slider-row">
+        <div class="slider-top">
+          <span>Tonight's Low Temp</span>
+          <span style="color:var(--gold-hi);" id="tempReadout">34°F (28°F drop from yesterday)</span>
+        </div>
+        <input type="range" id="tempSlider" min="10" max="85" value="34" oninput="updateWeather()">
+      </div>
+      <div class="toggle-row">
+        <button class="chip active" id="wRain" onclick="toggleWeatherFlag('rain', this)">🌧️ Wind / Rain</button>
+        <button class="chip" id="wClipped" onclick="toggleWeatherFlag('clipped', this)">✂️ Body Clipped</button>
+        <button class="chip active" id="wDrop" onclick="toggleWeatherFlag('drop', this)">📉 25°+ Temp Swing</button>
+      </div>
+      <div class="blanket-out" id="blanketOutput"></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Tap Any Feature To Test It</div>
+      <h2 class="section-title" style="margin-bottom:10px;">Explore Every App Tool</h2>
+      <div class="quick-grid">
+        <button class="quick-tile" onclick="openTab('health','check')">
+          <span class="qt-icon">🩺</span>
+          <div class="qt-title">Horse Symptom Guide</div>
+          <div class="qt-desc">Tap the horse diagram for green/yellow/red triage</div>
+        </button>
+        <button class="quick-tile" onclick="openTab('health','vet')">
+          <span class="qt-icon">📋</span>
+          <div class="qt-title">"Text-to-Vet" Sheet</div>
+          <div class="qt-desc">Zero-liability vitals summary sent to your real vet</div>
+        </button>
+        <button class="quick-tile" onclick="openTab('health','weed')">
+          <span class="qt-icon">🌿</span>
+          <div class="qt-title">Pasture Weed Check</div>
+          <div class="qt-desc">Check fence-line plants for horse toxicity</div>
+        </button>
+        <button class="quick-tile" onclick="openTab('wallet')">
+          <span class="qt-icon">🪪</span>
+          <div class="qt-title">Coggins &amp; Farrier Wallet</div>
+          <div class="qt-desc">Show-gate pass + shot &amp; trim reminders</div>
+        </button>
+        <button class="quick-tile" onclick="openTab('pros')">
+          <span class="qt-icon">📍</span>
+          <div class="qt-title">Local Pro Directory</div>
+          <div class="qt-desc">Vets, farriers, trainers &amp; bodyworkers</div>
+        </button>
+        <button class="quick-tile" onclick="openTab('shows','haul')">
+          <span class="qt-icon">🚛</span>
+          <div class="qt-title">Haul-Buddy Board</div>
+          <div class="qt-desc">Split trailer space &amp; diesel to weekend shows</div>
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- TAB 2: PRO DIRECTORY -->
-  <section class="tab-view" id="view_dir">
+  <!-- ========================================================= -->
+  <!-- TAB 2: HEALTH (SYMPTOMS + TEXT-TO-VET + WEED CHECK)       -->
+  <!-- ========================================================= -->
+  <section class="tab-view" id="view_health">
+    <div class="subtabs cols-3">
+      <button class="subtab-btn active" id="st_check" onclick="openHealthSub('check')">🩺 Symptoms</button>
+      <button class="subtab-btn" id="st_vet" onclick="openHealthSub('vet')">📋 Text-to-Vet</button>
+      <button class="subtab-btn" id="st_weed" onclick="openHealthSub('weed')">🌿 Weed Check</button>
+    </div>
+
+    <!-- SUB 2A: SYMPTOM CHECKER -->
+    <div class="subpanel active" id="hp_check">
+      <div class="card">
+        <h2 class="section-title">Interactive Horse Symptom Guide</h2>
+        <p class="sub">Tap any glowing spot on the horse (or pick a zone below) to run a quick triage check.</p>
+        <div class="disclaimer">
+          <strong>Educational Triage Only:</strong> Not a veterinary diagnosis. If your horse is thrashing, bleeding heavily, choking, or non-weight-bearing, call your equine vet immediately.
+        </div>
+        <div class="horse-stage">
+          <svg class="horse-svg" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+            <path d="M88,92 C98,64 115,40 132,26 L138,14 L145,26 C158,28 168,38 175,52 C196,60 226,64 264,62 C292,60 318,70 330,90 C342,102 350,125 352,155 C342,140 336,125 330,118 L322,162 L328,218 L314,218 L305,168 L292,168 L298,218 L284,218 L272,152 C245,158 205,158 174,148 L166,218 L152,218 L154,158 L140,162 L134,218 L120,218 L126,144 C112,130 104,112 96,104 L68,112 C58,113 52,105 56,96 L78,76 Z"
+              fill="#284637" stroke="#6d8f7b" stroke-width="2.5" stroke-linejoin="round"/>
+            <g class="hotspot" id="hs_head" onclick="selectZone('head')"><circle class="ring" cx="76" cy="92" r="14"/><circle class="core" cx="76" cy="92" r="5"/></g>
+            <g class="hotspot" id="hs_neck" onclick="selectZone('neck')"><circle class="ring" cx="122" cy="78" r="14"/><circle class="core" cx="122" cy="78" r="5"/></g>
+            <g class="hotspot" id="hs_back" onclick="selectZone('back')"><circle class="ring" cx="222" cy="72" r="14"/><circle class="core" cx="222" cy="72" r="5"/></g>
+            <g class="hotspot" id="hs_belly" onclick="selectZone('belly')"><circle class="ring" cx="226" cy="136" r="15"/><circle class="core" cx="226" cy="136" r="5"/></g>
+            <g class="hotspot" id="hs_frontleg" onclick="selectZone('frontleg')"><circle class="ring" cx="144" cy="196" r="14"/><circle class="core" cx="144" cy="196" r="5"/></g>
+            <g class="hotspot" id="hs_hind" onclick="selectZone('hind')"><circle class="ring" cx="304" cy="132" r="14"/><circle class="core" cx="304" cy="132" r="5"/></g>
+          </svg>
+          <div class="zone-chips">
+            <button class="chip" id="zc_head" onclick="selectZone('head')">Head &amp; Eyes</button>
+            <button class="chip" id="zc_neck" onclick="selectZone('neck')">Neck &amp; Breathing</button>
+            <button class="chip" id="zc_back" onclick="selectZone('back')">Back &amp; Withers</button>
+            <button class="chip" id="zc_belly" onclick="selectZone('belly')">Belly / Colic</button>
+            <button class="chip" id="zc_frontleg" onclick="selectZone('frontleg')">Legs &amp; Hooves</button>
+            <button class="chip" id="zc_hind" onclick="selectZone('hind')">Hindquarters</button>
+          </div>
+        </div>
+        <div id="triageFlow"></div>
+      </div>
+    </div>
+
+    <!-- SUB 2B: TEXT-TO-VET PRE-VISIT SHEET -->
+    <div class="subpanel" id="hp_vet">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Replaces Risky Virtual Vet Chat</div>
+            <h2 class="section-title">"Text-to-Vet" Pre-Visit Sheet</h2>
+          </div>
+          <span class="tag tag-green">Zero Legal Risk</span>
+        </div>
+        <p class="sub">Tap quick barn vitals below to build a clean 1-page timeline your real vet can read before pulling up the driveway.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="field-lbl">Rectal Temp (°F)</label>
+            <input type="text" id="vTemp" value="100.8" placeholder="Normal 99–101">
+          </div>
+          <div>
+            <label class="field-lbl">Heart Rate (BPM)</label>
+            <input type="text" id="vHr" value="48" placeholder="Normal 28–44">
+          </div>
+        </div>
+
+        <label class="field-lbl">Gum Color &amp; Moisture</label>
+        <div class="toggle-row" id="vGumRow">
+          <button class="chip active" onclick="pickSingle('vGum', 'Moist pink (normal)', this)">Moist Pink</button>
+          <button class="chip" onclick="pickSingle('vGum', 'Dry / tacky', this)">Dry / Tacky</button>
+          <button class="chip" onclick="pickSingle('vGum', 'Pale / white', this)">Pale</button>
+          <button class="chip" onclick="pickSingle('vGum', 'Dark red / purple line', this)">Dark Red</button>
+        </div>
+
+        <label class="field-lbl">Gut Sounds</label>
+        <div class="toggle-row" id="vGutRow">
+          <button class="chip" onclick="pickSingle('vGut', 'Normal gurgling both sides', this)">Normal</button>
+          <button class="chip active" onclick="pickSingle('vGut', 'Quiet on right flank', this)">Quiet / Reduced</button>
+          <button class="chip" onclick="pickSingle('vGut', 'Silent both sides', this)">Silent</button>
+        </div>
+
+        <label class="field-lbl">Last Manure &amp; Appetite</label>
+        <div class="toggle-row" id="vManureRow">
+          <button class="chip" onclick="pickSingle('vManure', 'Normal manure <2h ago, eating', this)">Normal</button>
+          <button class="chip active" onclick="pickSingle('vManure', 'No manure 4+ hrs, skipped dinner', this)">Skipped Dinner / No Manure</button>
+          <button class="chip" onclick="pickSingle('vManure', 'Loose / diarrhea', this)">Loose / Diarrhea</button>
+        </div>
+
+        <label class="field-lbl">What Changed / Meds Given (Optional)</label>
+        <textarea id="vNotes" rows="2" placeholder="Example: Pawed twice at 6:15 PM. No Banamine given yet. 10-sec video ready."></textarea>
+
+        <div class="btn-row">
+          <button class="btn" style="flex:1;" onclick="buildVetSheet()">Generate 1-Page Vet Summary</button>
+          <button class="btn-ghost" onclick="copyVetSheet()">Copy for Text</button>
+        </div>
+        <div id="vetSheetOut"></div>
+      </div>
+    </div>
+
+    <!-- SUB 2C: PASTURE WEED CHECK -->
+    <div class="subpanel" id="hp_weed">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Fence-Line Safety Tool</div>
+            <h2 class="section-title">Pasture Weed Toxicity Check</h2>
+          </div>
+          <span class="tag">Camera Ready</span>
+        </div>
+        <p class="sub">Snap a photo along your pasture fence — or tap any sample weed below to test how toxicity alerts look.</p>
+
+        <label class="upload-zone" for="weedPhoto">
+          <div style="font-size:1.35rem; margin-bottom:4px;">📷</div>
+          <div style="font-weight:800; font-size:0.86rem; color:var(--gold-hi);">Tap to Upload / Snap a Pasture Plant Photo</div>
+          <div style="font-size:0.73rem; color:var(--muted); margin-top:2px;">In the live app, AI identifies the species + cross-checks ASPCA equine toxin lists</div>
+          <input type="file" id="weedPhoto" accept="image/*" style="display:none;" onchange="handleWeedUpload(this)">
+        </label>
+        <div id="weedPhotoPreview"></div>
+
+        <div class="eyebrow" style="margin-top:6px;">Or Tap a Sample Fence-Line Plant</div>
+        <div class="plant-grid" id="plantGrid"></div>
+        <div id="plantResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: COGGINS & FARRIER WALLET                           -->
+  <!-- ========================================================= -->
+  <section class="tab-view" id="view_wallet">
+    <div class="coggins-card">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Show-Gate Digital Pass</div>
+          <h2 class="section-title" id="cogHorseName">Maverick — Negative Coggins</h2>
+        </div>
+        <span class="tag tag-green">Valid • 142 Days Left</span>
+      </div>
+      <div class="item-meta" style="color:#d6e4dc; margin-bottom:10px;" id="cogDetails">
+        Lab Accession #EIA-2026-88412 • Tested: May 12, 2026 • Expires: May 12, 2027 • Dr. Hannah Mercer, DVM
+      </div>
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" onclick="openCogginsModal()">Show Fullscreen Gate Pass</button>
+        <button class="btn-ghost" onclick="showToast('Camera opens to scan new Coggins paper in live app!')">📷 Scan New</button>
+      </div>
+    </div>
+
     <div class="card">
-      <h2 class="section-title">Local Equine Pro Directory</h2>
-      <p class="sub">Find trusted vets, farriers, trainers, and bodyworkers near your barn.</p>
-      <input id="proSearch" placeholder="Search by name, specialty, or town..." oninput="renderPros()">
-      <div class="zone-chips" style="justify-content:flex-start; margin:0 0 12px;">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Auto-Reminders</div>
+          <h2 class="section-title">Farrier, Shots &amp; Barn Care</h2>
+        </div>
+        <button class="btn-ghost" style="padding:5px 10px; font-size:0.73rem;" onclick="toggleBox('addCareBox')">+ Add</button>
+      </div>
+      <p class="sub">Tap any item to mark it done — dates update automatically for your barn calendar.</p>
+
+      <div id="addCareBox" style="display:none; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <input type="text" id="newCareTitle" placeholder="Task (e.g., Fall Flu/Rhino Booster)">
+        <input type="text" id="newCareDue" placeholder="Due note (e.g., Due in 14 days)">
+        <button class="btn" style="width:100%;" onclick="addCareTask()">Save Reminder</button>
+      </div>
+
+      <div id="careList"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 4: LOCAL PRO DIRECTORY                                -->
+  <!-- ========================================================= -->
+  <section class="tab-view" id="view_pros">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Trusted Local Network</div>
+          <h2 class="section-title">Local Equine Pro Directory</h2>
+        </div>
+        <button class="btn-ghost" style="padding:5px 10px; font-size:0.73rem;" onclick="toggleBox('addProBox')">+ Add Pro</button>
+      </div>
+      <p class="sub">Search vets, farriers, trainers, and equine bodyworkers near your barn.</p>
+
+      <div id="addProBox" style="display:none; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <input type="text" id="npName" placeholder="Name or Business">
+        <select id="npRole">
+          <option value="Vet">Vet</option>
+          <option value="Farrier">Farrier</option>
+          <option value="Trainer">Trainer</option>
+          <option value="Therapist">Therapist</option>
+        </select>
+        <input type="text" id="npNote" placeholder="Specialties & town">
+        <button class="btn" style="width:100%;" onclick="addPro()">Submit Pro to Directory</button>
+      </div>
+
+      <input type="text" id="proSearch" placeholder="Search by name, specialty, or town..." oninput="renderPros()">
+      <div class="toggle-row" style="margin-top:0;">
         <button class="chip active" onclick="filterPros('All', this)">All</button>
         <button class="chip" onclick="filterPros('Vet', this)">Vets</button>
         <button class="chip" onclick="filterPros('Farrier', this)">Farriers</button>
@@ -212,42 +586,128 @@
     </div>
   </section>
 
-  <!-- TAB 3: SHOW BOARD & BRAG RIGHTS -->
+  <!-- ========================================================= -->
+  <!-- TAB 5: SHOWS, BRAGS & HAUL-BUDDY                          -->
+  <!-- ========================================================= -->
   <section class="tab-view" id="view_shows">
-    <div class="card">
-      <h2 class="section-title">Horse Show Board &amp; Bragging Rights</h2>
-      <p class="sub">Local show dates, clinic openings, and barn wins.</p>
-      <div id="showList"></div>
+    <div class="subtabs cols-2">
+      <button class="subtab-btn active" id="ss_brags" onclick="openShowSub('brags')">🏆 Shows &amp; Brags</button>
+      <button class="subtab-btn" id="ss_haul" onclick="openShowSub('haul')">🚛 Haul-Buddy Share</button>
+    </div>
+
+    <div class="subpanel active" id="sp_brags">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Show Board &amp; Bragging Rights</h2>
+            <p class="sub" style="margin-bottom:0;">Local shows, clinics, and barn wins.</p>
+          </div>
+          <button class="btn" style="padding:7px 11px; font-size:0.74rem;" onclick="toggleBox('addBragBox')">+ Post Win</button>
+        </div>
+        <div id="addBragBox" style="display:none; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:10px; margin:10px 0;">
+          <input type="text" id="nbTitle" placeholder="Headline (e.g., Maverick placed 2nd in Ranch Riding!)">
+          <input type="text" id="nbMeta" placeholder="Show name or quick note">
+          <button class="btn" style="width:100%;" onclick="addBrag()">Post to Board</button>
+        </div>
+        <div id="showList" style="margin-top:11px;"></div>
+      </div>
+    </div>
+
+    <div class="subpanel" id="sp_haul">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Split Diesel &amp; Rig Space</div>
+            <h2 class="section-title">Haul-Buddy Trailer Share</h2>
+          </div>
+          <button class="btn" style="padding:7px 11px; font-size:0.74rem;" onclick="toggleBox('addHaulBox')">+ Offer Spot</button>
+        </div>
+        <p class="sub">Connect with trusted local riders heading to the same weekend show or clinic.</p>
+
+        <div id="addHaulBox" style="display:none; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px;">
+          <input type="text" id="nhDest" placeholder="Destination (e.g., Tri-County Arena — Sat Jan 10)">
+          <input type="text" id="nhRig" placeholder="Rig & open spots (e.g., 3-horse slant, 1 spot open)">
+          <input type="text" id="nhCost" placeholder="Diesel split (e.g., ~$35 split)">
+          <button class="btn" style="width:100%;" onclick="addHaul()">Post Open Trailer Spot</button>
+        </div>
+        <div id="haulList"></div>
+      </div>
     </div>
   </section>
 </div>
 
+<!-- BOTTOM 5-TAB BAR -->
 <nav class="bottom-nav">
   <div class="nav-inner">
-    <button class="nav-btn active" id="nb_check" onclick="openTab('check')"><span>🩺</span><span>Symptom Guide</span></button>
-    <button class="nav-btn" id="nb_dir" onclick="openTab('dir')"><span>📍</span><span>Pro Directory</span></button>
-    <button class="nav-btn" id="nb_shows" onclick="openTab('shows')"><span>🏆</span><span>Shows &amp; Brags</span></button>
+    <button class="nav-btn active" id="nb_barn" onclick="openTab('barn')"><span class="ni">🐴</span><span>Barn</span></button>
+    <button class="nav-btn" id="nb_health" onclick="openTab('health')"><span class="ni">🩺</span><span>Health</span></button>
+    <button class="nav-btn" id="nb_wallet" onclick="openTab('wallet')"><span class="ni">🪪</span><span>Wallet</span></button>
+    <button class="nav-btn" id="nb_pros" onclick="openTab('pros')"><span class="ni">📍</span><span>Pros</span></button>
+    <button class="nav-btn" id="nb_shows" onclick="openTab('shows')"><span class="ni">🏆</span><span>Shows</span></button>
   </div>
 </nav>
+
+<!-- MODAL: EMERGENCY CARD / COGGINS / EDIT HORSE / MESSAGE PRO -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box" id="modalContent"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
+const HORSES = [
+  {
+    id: "maverick",
+    name: "Maverick",
+    breed: "11yo Quarter Horse Gelding • Bay",
+    temp: "99.8°F",
+    hr: "34 bpm",
+    resp: "12 /min",
+    allergies: "None known (sensitive to dusty alfalfa)",
+    vet: "Dr. Hannah Mercer, DVM • (555) 234-8910",
+    hauler: "Jake Miller Equine Hauling • (555) 891-4420",
+    cogginsId: "EIA-2026-88412",
+    cogginsExp: "May 12, 2027"
+  },
+  {
+    id: "biscuit",
+    name: "Biscuit",
+    breed: "8yo Paint Mare • Buckskin Tobiano",
+    temp: "100.1°F",
+    hr: "36 bpm",
+    resp: "14 /min",
+    allergies: "Mild fly-bite hives; needs fly sheet May–Sept",
+    vet: "Dr. Hannah Mercer, DVM • (555) 234-8910",
+    hauler: "Barn Trailer #2 (Lou) • (555) 602-1194",
+    cogginsId: "EIA-2026-91204",
+    cogginsExp: "Aug 04, 2027"
+  }
+];
+
+let activeHorseIdx = 0;
+let weatherFlags = { rain: true, clipped: false, drop: true };
+let vetState = {
+  vGum: "Moist pink (normal)",
+  vGut: "Quiet on right flank",
+  vManure: "No manure 4+ hrs, skipped dinner"
+};
+
 const ZONES = {
   head: {
     name: "Head & Eyes",
     q: "What are you noticing around the head or eyes?",
     options: [
-      { label: "Squinting, cloudy eye, or sudden tearing", level: "red", title: "RED — Urgent Vet Call", body: "Eye injuries in horses escalate fast (corneal ulcers can worsen in hours). Keep the horse out of bright sun, do NOT apply leftover ointments, and call your equine vet today." },
+      { label: "Squinting, cloudy eye, or sudden tearing", level: "red", title: "RED — Urgent Vet Call", body: "Eye injuries in horses escalate fast (corneal ulcers can worsen in hours). Keep out of bright sun, do NOT apply leftover ointments, and call your equine vet today." },
       { label: "Mild clear nasal drip, eating normally, no fever", level: "green", title: "GREEN — Monitor at Barn", body: "Likely dust, hay irritation, or mild allergies. Check rectal temp (normal: 99–101°F), soak dusty hay, and monitor for 24 hours." },
-      { label: "Thick yellow/green discharge or swollen jaw lymph nodes", level: "yellow", title: "YELLOW — Isolate & Schedule Vet", body: "Could indicate an infection (such as strangles or sinusitis). Separate from other horses, disinfect buckets, take temperature, and call your vet to schedule an exam." }
+      { label: "Thick yellow/green discharge or swollen jaw lymph nodes", level: "yellow", title: "YELLOW — Isolate & Schedule Vet", body: "Could indicate infection (such as strangles or sinusitis). Separate from other horses, disinfect buckets, take temperature, and call your vet." }
     ]
   },
   belly: {
     name: "Belly / Colic Watch",
     q: "How is your horse acting right now?",
     options: [
-      { label: "Repeatedly rolling, thrashing, sweating, or high heart rate (>60 bpm)", level: "red", title: "RED — Emergency Colic Alert", body: "Call your equine vet immediately and prepare trailer transport if advised. Remove all feed/hay, keep yourself safe, and only walk gently if the horse stays calm." },
-      { label: "Pawing, looking at flank, quiet, or skipping dinner", level: "yellow", title: "YELLOW — Call Vet Soon", body: "Early colic signs. Pull grain and hay immediately, check gums (should be moist pink), listen for gut sounds, take vitals, and call your vet for guidance before giving Banamine." },
+      { label: "Repeatedly rolling, thrashing, sweating, or high heart rate (>60 bpm)", level: "red", title: "RED — Emergency Colic Alert", body: "Call your equine vet immediately and prepare trailer transport if advised. Remove all feed/hay, keep yourself safe, and only walk gently if calm." },
+      { label: "Pawing, looking at flank, quiet, or skipping dinner", level: "yellow", title: "YELLOW — Call Vet Soon", body: "Early colic signs. Pull grain and hay immediately, check gums (should be moist pink), listen for gut sounds, take vitals, and call your vet before giving Banamine." },
       { label: "Normal manure, eating well, mild gas after turnout change", level: "green", title: "GREEN — Routine Watch", body: "Keep fresh water available, transition pasture/hay slowly, and recheck manure output and appetite in a few hours." }
     ]
   },
@@ -255,7 +715,7 @@ const ZONES = {
     name: "Legs & Hooves",
     q: "How is the horse bearing weight on the leg?",
     options: [
-      { label: "Refusing to put weight on the hoof or deep puncture near a joint", level: "red", title: "RED — Urgent Vet / Emergency", body: "Non-weight-bearing lameness can be a severe abscess, fracture, or joint sepsis. Keep the horse still in a stall, do NOT pull out a penetrating nail before the vet sees it, and call immediately." },
+      { label: "Refusing to put weight on the hoof or deep puncture near a joint", level: "red", title: "RED — Urgent Vet / Emergency", body: "Non-weight-bearing lameness can be a severe abscess, fracture, or joint sepsis. Keep still in a stall, do NOT pull out a penetrating nail before the vet sees it, and call immediately." },
       { label: "Warm hoof, bounding digital pulse, or mild limp at trot", level: "yellow", title: "YELLOW — Call Vet or Farrier", body: "Common with hoof abscesses, stone bruises, or early laminitis. Cold-hose if swollen, restrict lush grass, and schedule your vet or farrier promptly." },
       { label: "Slight windpuff / stocking up after stall rest, walking sound", level: "green", title: "GREEN — Monitor & Gentle Turnout", body: "Mild fluid retention often improves with hand-walking or turnout. Monitor for heat, pain, or lameness." }
     ]
@@ -273,7 +733,7 @@ const ZONES = {
     name: "Neck & Breathing",
     q: "What are you seeing?",
     options: [
-      { label: "Choking: green feed/saliva pouring from nostrils, coughing hard", level: "red", title: "RED — Call Vet Immediately", body: "Suspected esophageal choke. Remove ALL food and water right away, keep the horse's head low and calm, and call your equine vet immediately to prevent aspiration pneumonia." },
+      { label: "Choking: green feed/saliva pouring from nostrils, coughing hard", level: "red", title: "RED — Call Vet Immediately", body: "Suspected esophageal choke. Remove ALL food and water right away, keep head low and calm, and call your equine vet immediately to prevent aspiration pneumonia." },
       { label: "Coughing during work or elevated breathing at rest", level: "yellow", title: "YELLOW — Vet Check Recommended", body: "Check resting breaths (normal: 8–16/min) and temperature. Could be equine asthma or respiratory infection—call your vet before working the horse." },
       { label: "Occasional single cough on dusty arena footing", level: "green", title: "GREEN — Manage Dust", body: "Wet arena footing or steam/soak hay and monitor if coughing increases." }
     ]
@@ -289,46 +749,255 @@ const ZONES = {
   }
 };
 
+const PLANTS = [
+  { id: "maple", name: "Red Maple (Wilted Leaves)", icon: "🍁", level: "red", badge: "HIGHLY TOXIC — REMOVE NOW", desc: "Wilted or fallen red maple leaves destroy equine red blood cells even in small amounts (1–3 lbs). Watch for dark brown urine, pale/yellow gums, and rapid breathing. Pull downed branches out of paddocks immediately after storms." },
+  { id: "nightshade", name: "Black Nightshade", icon: "🫐", level: "red", badge: "TOXIC — FENCE-LINE HAZARD", desc: "Contains solanine alkaloids in leaves and unripe green berries. Can cause colic, dilated pupils, weakness, and diarrhea. Pull from fence lines with gloves before seeding." },
+  { id: "buttercup", name: "Creeping Buttercup", icon: "🌼", level: "yellow", badge: "MODERATE — MOUTH BLISTERS", desc: "Fresh plants irritate the mouth, causing drooling, oral blisters, and mild colic. Usually bitter so horses avoid it unless pasture is overgrazed; safe once fully dried in hay." },
+  { id: "milkweed", name: "Common Milkweed", icon: "🌱", level: "red", badge: "TOXIC — CARDIAC RISK", desc: "Contains cardiac glycosides in sap and leaves. Still toxic even when dried in baled hay. Causes colic, tremors, and abnormal heart rhythm." },
+  { id: "clover", name: "White Clover", icon: "🍀", level: "green", badge: "GENERALLY SAFE (WATCH SLOBBERS)", desc: "Nutritious pasture legume. Safe for most horses, though damp late-summer clover can carry Rhizoctonia fungus ('slobbers' — harmless heavy drooling). Limit for insulin-resistant / laminitic horses." },
+  { id: "dandelion", name: "Common Dandelion", icon: "🌻", level: "green", badge: "SAFE FOR HORSES", desc: "Non-toxic pasture broadleaf that horses commonly nibble safely alongside grass." }
+];
+
+const CARE_TASKS = [
+  { title: "Farrier Trim / Front Shoes — Colt Bennett", due: "Due in 9 days (Dec 29)", done: false, urgent: true },
+  { title: "Spring Core Vaccines (EWT / WNV / Rabies)", due: "Due Mar 2027", done: false, urgent: false },
+  { title: "Fecal Egg Count & Rotational Dewormer", due: "Due Jan 15, 2027", done: false, urgent: false },
+  { title: "Annual Equine Dental Float", due: "Completed Nov 4, 2026", done: true, urgent: false }
+];
+
 const PROS = [
-  { name: "Dr. Hannah Mercer, DVM", role: "Vet", dist: "6 miles", rating: "4.9 (42 reviews)", note: "24/7 Equine Mobile & Lameness • Emergency On-Call" },
-  { name: "Colt Bennett, CJF", role: "Farrier", dist: "9 miles", rating: "5.0 (61 reviews)", note: "Therapeutic Shoeing, Barefoot Trims & Laminitis Care" },
-  { name: "Sierra Vance Horsemanship", role: "Trainer", dist: "12 miles", rating: "4.8 (29 reviews)", note: "Colt Starting, Confidence Building & Ranch Versatility" },
-  { name: "Ridgeview Equine Bodywork", role: "Therapist", dist: "14 miles", rating: "4.9 (34 reviews)", note: "Certified Equine Massage, PEMF & Saddle-Fit Checks" },
+  { name: "Dr. Hannah Mercer, DVM", role: "Vet", dist: "6 miles", rating: "4.9 (42)", note: "24/7 Equine Mobile & Lameness • Emergency On-Call", fav: true },
+  { name: "Colt Bennett, CJF", role: "Farrier", dist: "9 miles", rating: "5.0 (61)", note: "Therapeutic Shoeing, Barefoot Trims & Laminitis Care", fav: true },
+  { name: "Sierra Vance Horsemanship", role: "Trainer", dist: "12 miles", rating: "4.8 (29)", note: "Colt Starting, Confidence Building & Ranch Versatility", fav: false },
+  { name: "Ridgeview Equine Bodywork", role: "Therapist", dist: "14 miles", rating: "4.9 (34)", note: "Certified Equine Massage, PEMF & Saddle-Fit Checks", fav: false }
 ];
 
 const SHOWS = [
   { badge: "UPCOMING SHOW • SAT JAN 10", title: "Winter Open Ranch & Barrel Classic", meta: "Tri-County Arena • Entries open till Jan 8 • $1,500 Added", likes: 24 },
   { badge: "🏆 BRAGGING RIGHTS", title: "Maple & Jess took 1st in Novice Trail!", meta: "Posted 2h ago • First show back after 6 months of rehab — clean pattern!", likes: 47 },
-  { badge: "CLINIC SPOT OPEN", title: "2-Day Liberty & Groundwork Clinic", meta: "Cedar Creek Stables • 3 rider spots + unlimited auditors", likes: 19 },
+  { badge: "CLINIC SPOT OPEN", title: "2-Day Liberty & Groundwork Clinic", meta: "Cedar Creek Stables • 3 rider spots + unlimited auditors", likes: 19 }
+];
+
+const HAULS = [
+  { driver: "Katie R. (Verified Member)", dest: "Tri-County Arena — Sat Jan 10 (6:30 AM depart)", rig: "3-Horse Slant Gooseneck • 1 Open Stall", cost: "$35 diesel split", requested: false },
+  { driver: "Tyler M. & Barn Crew", dest: "Cedar Creek Liberty Clinic — Jan 17–18", rig: "4-Horse Living Quarters • 2 Open Stalls", cost: "$45 round-trip split", requested: false }
 ];
 
 let proFilter = "All";
 
 function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2300);
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.style.display = "none", 2300);
 }
 
-function openTab(name) {
-  ['check','dir','shows'].forEach(k => {
-    document.getElementById('view_' + k).classList.toggle('active', k === name);
-    document.getElementById('nb_' + k).classList.toggle('active', k === name);
+function toggleBox(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function openTab(name, sub) {
+  ["barn", "health", "wallet", "pros", "shows"].forEach(k => {
+    document.getElementById("view_" + k).classList.toggle("active", k === name);
+    document.getElementById("nb_" + k).classList.toggle("active", k === name);
   });
-  window.scrollTo({top: 0, behavior: 'instant'});
+  if (name === "health" && sub) openHealthSub(sub);
+  if (name === "shows" && sub) openShowSub(sub);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+function openHealthSub(sub) {
+  ["check", "vet", "weed"].forEach(k => {
+    document.getElementById("st_" + k).classList.toggle("active", k === sub);
+    document.getElementById("hp_" + k).classList.toggle("active", k === sub);
+  });
+}
+
+function openShowSub(sub) {
+  ["brags", "haul"].forEach(k => {
+    document.getElementById("ss_" + k).classList.toggle("active", k === sub);
+    document.getElementById("sp_" + k).classList.toggle("active", k === sub);
+  });
+}
+
+/* ---- HORSES & EMERGENCY CARD ---- */
+function renderHorseContext() {
+  const h = HORSES[activeHorseIdx];
+  document.getElementById("horsePills").innerHTML = HORSES.map((item, idx) =>
+    `<button class="horse-pill ${idx === activeHorseIdx ? "active" : ""}" onclick="selectHorse(${idx})">🐴 ${item.name}</button>`
+  ).join("");
+  document.getElementById("emCardTitle").textContent = `${h.name} — Barn Emergency Card`;
+  document.getElementById("emVitalsGrid").innerHTML = `
+    <div class="vital-box"><div class="vital-val">${h.temp}</div><div class="vital-lbl">Normal Temp</div></div>
+    <div class="vital-box"><div class="vital-val">${h.hr}</div><div class="vital-lbl">Normal Pulse</div></div>
+    <div class="vital-box"><div class="vital-val">${h.resp}</div><div class="vital-lbl">Normal Resp</div></div>
+  `;
+  document.getElementById("emMetaLine").innerHTML =
+    `<strong>${h.breed}</strong><br>Vet: ${h.vet}<br>Allergies/Notes: ${h.allergies}`;
+  document.getElementById("cogHorseName").textContent = `${h.name} — Negative Coggins`;
+  document.getElementById("cogDetails").textContent =
+    `Lab Accession #${h.cogginsId} • Expires: ${h.cogginsExp} • ${h.vet.split("•")[0].trim()}`;
+}
+
+function selectHorse(idx) {
+  activeHorseIdx = idx;
+  renderHorseContext();
+  showToast(`Switched barn profile to ${HORSES[idx].name}`);
+}
+
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+
+function openEmergencyModal() {
+  const h = HORSES[activeHorseIdx];
+  openModal(`
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:#fca5a5;">OFFLINE BARN &amp; TRAILER SOS CARD</div>
+        <h2 class="section-title" style="font-size:1.15rem;">${h.name}</h2>
+      </div>
+      <button class="btn-ghost" onclick="closeModal()">✕ Close</button>
+    </div>
+    <p class="sub">${h.breed}</p>
+    <div class="vitals-grid">
+      <div class="vital-box"><div class="vital-val">${h.temp}</div><div class="vital-lbl">Normal Temp</div></div>
+      <div class="vital-box"><div class="vital-val">${h.hr}</div><div class="vital-lbl">Resting HR</div></div>
+      <div class="vital-box"><div class="vital-val">${h.resp}</div><div class="vital-lbl">Breaths/Min</div></div>
+    </div>
+    <div class="item-card">
+      <div class="eyebrow">Primary Equine Vet</div>
+      <div class="item-title">${h.vet}</div>
+    </div>
+    <div class="item-card">
+      <div class="eyebrow">Emergency Trailer / Hauler</div>
+      <div class="item-title">${h.hauler}</div>
+    </div>
+    <div class="item-card">
+      <div class="eyebrow">Allergies &amp; Barn Sitter Notes</div>
+      <div style="font-size:0.84rem;">${h.allergies}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" style="flex:1;" onclick="showToast('Calls primary equine vet directly on mobile!')">📞 Tap to Call Vet</button>
+      <button class="btn-ghost" onclick="closeModal(); openTab('health','vet')">Build Vet Sheet</button>
+    </div>
+  `);
+}
+
+function openEditHorseModal() {
+  const h = HORSES[activeHorseIdx];
+  openModal(`
+    <div class="section-head">
+      <h2 class="section-title">Edit ${h.name}'s Barn Profile</h2>
+      <button class="btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <label class="field-lbl">Horse Name</label>
+    <input type="text" id="ehName" value="${h.name}">
+    <label class="field-lbl">Breed / Age / Description</label>
+    <input type="text" id="ehBreed" value="${h.breed}">
+    <label class="field-lbl">Primary Vet &amp; Phone</label>
+    <input type="text" id="ehVet" value="${h.vet}">
+    <label class="field-lbl">Allergies / Special Care</label>
+    <input type="text" id="ehAllergies" value="${h.allergies}">
+    <button class="btn" style="width:100%;" onclick="saveHorseEdit()">Save Barn Card</button>
+  `);
+}
+
+function saveHorseEdit() {
+  const h = HORSES[activeHorseIdx];
+  h.name = document.getElementById("ehName").value.trim() || h.name;
+  h.breed = document.getElementById("ehBreed").value.trim() || h.breed;
+  h.vet = document.getElementById("ehVet").value.trim() || h.vet;
+  h.allergies = document.getElementById("ehAllergies").value.trim() || h.allergies;
+  renderHorseContext();
+  closeModal();
+  showToast("Emergency Barn Card updated!");
+}
+
+function openCogginsModal() {
+  const h = HORSES[activeHorseIdx];
+  openModal(`
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">OFFICIAL SHOW-GATE PREVIEW</div>
+        <h2 class="section-title">${h.name} — Negative EIA / Coggins</h2>
+      </div>
+      <button class="btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="item-card" style="text-align:center; border-color:var(--gold);">
+      <span class="tag tag-green" style="margin-bottom:8px;">VERIFIED NEGATIVE</span>
+      <div style="font-size:1.1rem; font-weight:900; margin-bottom:4px;">${h.cogginsId}</div>
+      <div class="item-meta">${h.breed}<br>Valid Through: <strong>${h.cogginsExp}</strong><br>${h.vet.split("•")[0]}</div>
+      <div style="margin:10px auto 4px; width:136px; height:42px; background:repeating-linear-gradient(90deg,#f6f2ea 0 3px,#15261d 3px 6px,#f6f2ea 6px 8px,#15261d 8px 12px); border-radius:6px;"></div>
+      <div style="font-size:0.68rem; color:var(--muted);">Show Secretary Quick-Check Card (Offline Cached)</div>
+    </div>
+    <button class="btn" style="width:100%;" onclick="showToast('PDF copy ready to share with show office!')">Share PDF With Show Office</button>
+  `);
+}
+
+/* ---- BLANKETING & COLIC WEATHER ---- */
+function toggleWeatherFlag(key, btn) {
+  weatherFlags[key] = !weatherFlags[key];
+  btn.classList.toggle("active", weatherFlags[key]);
+  updateWeather();
+}
+
+function updateWeather() {
+  const temp = parseInt(document.getElementById("tempSlider").value, 10);
+  const swingText = weatherFlags.drop ? " (25°+ drop overnight)" : " (steady temp)";
+  document.getElementById("tempReadout").textContent = `${temp}°F${swingText}`;
+
+  const eff = temp - (weatherFlags.rain ? 8 : 0) - (weatherFlags.clipped ? 12 : 0);
+  let rec = "", note = "", badge = "No Blanket";
+  if (eff >= 55) {
+    rec = "Naked (No Blanket Needed)";
+    note = "Comfortable turnout temperature. Keep fresh water stocked and fly sheet on if buggy.";
+    badge = "No Blanket";
+  } else if (eff >= 42) {
+    rec = weatherFlags.rain ? "Waterproof Rain Sheet (0g)" : "Light Sheet (0g–100g)";
+    note = "Keeps wind and chill off their back without overheating under a winter coat.";
+    badge = "0g–100g Sheet";
+  } else if (eff >= 28) {
+    rec = "Medium Turnout Blanket (200g)";
+    note = "Solid overnight insulation for cold wind/rain or clipped coats.";
+    badge = "200g Medium";
+  } else {
+    rec = "Heavy Turnout Blanket (300g–400g + Neck Cover)";
+    note = "Deep freeze protection. Offer extra long-stem hay overnight (forage digestion generates internal body heat).";
+    badge = "300g+ Heavy";
+  }
+
+  document.getElementById("weatherBadge").textContent = badge;
+  const colicAlert = weatherFlags.drop
+    ? `<div style="margin-top:8px; padding:7px 9px; border-radius:9px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); font-size:0.75rem; color:#fde68a;"><strong>⚠️ Colic-Weather Alert:</strong> Sharp barometric &amp; temp drop tonight. Add warm water mash or electrolytes so ${HORSES[activeHorseIdx].name} keeps drinking!</div>`
+    : "";
+
+  document.getElementById("blanketOutput").innerHTML = `
+    <div style="font-size:0.7rem; color:var(--gold); font-weight:800; text-transform:uppercase;">Recommended Tonight</div>
+    <div style="font-size:0.98rem; font-weight:900; margin:2px 0 4px;">🧥 ${rec}</div>
+    <div style="font-size:0.79rem; color:var(--muted);">${note}</div>
+    ${colicAlert}
+  `;
+}
+
+/* ---- SYMPTOM GUIDE ---- */
 function selectZone(z) {
   Object.keys(ZONES).forEach(k => {
-    document.getElementById('hs_' + k).classList.toggle('selected', k === z);
-    document.getElementById('zc_' + k).classList.toggle('active', k === z);
+    document.getElementById("hs_" + k).classList.toggle("selected", k === z);
+    document.getElementById("zc_" + k).classList.toggle("active", k === z);
   });
   const data = ZONES[z];
-  const el = document.getElementById('triageFlow');
-  el.innerHTML = `
+  document.getElementById("triageFlow").innerHTML = `
     <div class="q-box">
       <div class="q-title">${data.name} — ${data.q}</div>
-      ${data.options.map((o, idx) => `<button class="opt-btn" onclick="showResult('${z}', ${idx})">${o.label}</button>`).join('')}
+      ${data.options.map((o, idx) => `<button class="opt-btn" onclick="showResult('${z}', ${idx})">${o.label}</button>`).join("")}
       <div id="resOut"></div>
     </div>
   `;
@@ -336,63 +1005,287 @@ function selectZone(z) {
 
 function showResult(z, idx) {
   const o = ZONES[z].options[idx];
-  document.getElementById('resOut').innerHTML = `
+  document.getElementById("resOut").innerHTML = `
     <div class="result-card res-${o.level}">
       <span class="res-badge">${o.title}</span>
-      <div style="font-size:0.86rem; margin-bottom:10px;">${o.body}</div>
-      <button class="btn" onclick="openTab('dir')">Find a Local Equine Vet →</button>
+      <div style="font-size:0.84rem; margin-bottom:10px;">${o.body}</div>
+      <div class="btn-row">
+        <button class="btn" onclick="openHealthSub('vet'); buildVetSheet();">Build Text-to-Vet Sheet →</button>
+        <button class="btn-ghost" onclick="openTab('pros')">Find Local Vet</button>
+      </div>
     </div>
   `;
 }
 
+/* ---- TEXT-TO-VET BUILDER ---- */
+function pickSingle(key, val, btn) {
+  vetState[key] = val;
+  btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function getVetSummaryText() {
+  const h = HORSES[activeHorseIdx];
+  const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const temp = document.getElementById("vTemp").value.trim() || "Not taken";
+  const hr = document.getElementById("vHr").value.trim() || "Not taken";
+  const notes = document.getElementById("vNotes").value.trim() || "None entered";
+  return `EQUINE EVOLUTION — PRE-VISIT BARN SUMMARY (${now})
+Horse: ${h.name} (${h.breed})
+Baseline Vitals: Temp ${h.temp} | HR ${h.hr} | Resp ${h.resp}
+------------------------------------------
+CURRENT OBSERVED VITALS:
+• Rectal Temp: ${temp}°F
+• Heart Rate: ${hr} BPM
+• Gums: ${vetState.vGum}
+• Gut Sounds: ${vetState.vGut}
+• Manure / Appetite: ${vetState.vManure}
+• Owner Notes: ${notes}
+------------------------------------------
+Allergies: ${h.allergies}
+(Owner-logged observation sheet — ready for vet review)`;
+}
+
+function buildVetSheet() {
+  const text = getVetSummaryText();
+  document.getElementById("vetSheetOut").innerHTML = `<div class="vet-sheet">${text}</div>`;
+  showToast("1-Page Vet Summary generated!");
+}
+
+function copyVetSheet() {
+  const text = getVetSummaryText();
+  document.getElementById("vetSheetOut").innerHTML = `<div class="vet-sheet">${text}</div>`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("Copied! Paste straight into a text to your vet."));
+  } else {
+    showToast("Summary ready above — tap and copy!");
+  }
+}
+
+/* ---- PASTURE WEED CHECK ---- */
+function renderPlants() {
+  document.getElementById("plantGrid").innerHTML = PLANTS.map(p => `
+    <button class="plant-btn" id="pl_${p.id}" onclick="selectPlant('${p.id}')">
+      <div style="font-size:1.15rem; margin-bottom:2px;">${p.icon}</div>
+      <div style="font-weight:800; font-size:0.82rem;">${p.name}</div>
+    </button>
+  `).join("");
+}
+
+function selectPlant(id) {
+  const p = PLANTS.find(x => x.id === id);
+  document.querySelectorAll(".plant-btn").forEach(b => b.classList.remove("selected"));
+  const el = document.getElementById("pl_" + id);
+  if (el) el.classList.add("selected");
+  document.getElementById("plantResult").innerHTML = `
+    <div class="result-card res-${p.level}">
+      <span class="res-badge">${p.badge}</span>
+      <div style="font-weight:800; font-size:0.93rem; margin-bottom:4px;">${p.icon} ${p.name}</div>
+      <div style="font-size:0.83rem;">${p.desc}</div>
+    </div>
+  `;
+}
+
+function handleWeedUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById("weedPhotoPreview").innerHTML = `
+      <div class="item-card" style="display:flex; gap:10px; align-items:center;">
+        <img src="${e.target.result}" style="width:62px; height:62px; object-fit:cover; border-radius:10px; border:1px solid var(--gold);">
+        <div>
+          <span class="tag tag-yellow">Demo Scan Preview</span>
+          <div style="font-weight:800; font-size:0.84rem; margin-top:3px;">Photo Loaded (${file.name})</div>
+          <div style="font-size:0.74rem; color:var(--muted);">In the live version, AI identifies this exact plant against equine toxin databases. Tap a sample plant below to see a full report card!</div>
+        </div>
+      </div>
+    `;
+    showToast("Photo loaded into scanner preview!");
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---- WALLET / CARE REMINDERS ---- */
+function renderCare() {
+  document.getElementById("careList").innerHTML = CARE_TASKS.map((c, idx) => `
+    <div class="check-row ${c.done ? "done" : ""}">
+      <div>
+        <div class="item-title">${c.title}</div>
+        <div class="item-meta" style="margin:2px 0 0; color:${c.urgent && !c.done ? "#fde68a" : "var(--muted)"};">${c.due}</div>
+      </div>
+      <button class="${c.done ? "btn-ghost" : "btn"}" style="padding:6px 10px; font-size:0.74rem;" onclick="toggleCare(${idx})">
+        ${c.done ? "✓ Done" : "Mark Done"}
+      </button>
+    </div>
+  `).join("");
+}
+
+function toggleCare(idx) {
+  CARE_TASKS[idx].done = !CARE_TASKS[idx].done;
+  renderCare();
+  showToast(CARE_TASKS[idx].done ? "Marked done!" : "Moved back to upcoming");
+}
+
+function addCareTask() {
+  const title = document.getElementById("newCareTitle").value.trim();
+  const due = document.getElementById("newCareDue").value.trim() || "Scheduled";
+  if (!title) return showToast("Type a reminder first");
+  CARE_TASKS.unshift({ title, due, done: false, urgent: true });
+  document.getElementById("newCareTitle").value = "";
+  document.getElementById("newCareDue").value = "";
+  toggleBox("addCareBox");
+  renderCare();
+  showToast("Added to Barn Care Wallet!");
+}
+
+/* ---- LOCAL PRO DIRECTORY ---- */
 function filterPros(role, btn) {
   proFilter = role;
-  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
+  btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
   renderPros();
 }
 
 function renderPros() {
-  const q = (document.getElementById('proSearch').value || '').toLowerCase();
-  const list = PROS.filter(p => (proFilter === 'All' || p.role === proFilter) && (p.name + p.role + p.note).toLowerCase().includes(q));
-  document.getElementById('proList').innerHTML = list.map(p => `
-    <div class="pro-card">
-      <div class="pro-top">
+  const q = (document.getElementById("proSearch").value || "").toLowerCase();
+  const list = PROS.filter(p => (proFilter === "All" || p.role === proFilter) && (p.name + p.role + p.note).toLowerCase().includes(q));
+  document.getElementById("proList").innerHTML = list.map((p, idx) => `
+    <div class="item-card">
+      <div class="item-top">
         <div>
-          <div class="pro-role">${p.role} • ${p.dist}</div>
-          <div class="pro-name">${p.name}</div>
+          <div class="eyebrow">${p.role} • ${p.dist}</div>
+          <div class="item-title">${p.name}</div>
         </div>
-        <span style="font-size:0.78rem; color:var(--gold); font-weight:800;">★ ${p.rating}</span>
+        <span style="font-size:0.77rem; color:var(--gold-hi); font-weight:800;">★ ${p.rating}</span>
       </div>
-      <div class="pro-meta">${p.note}</div>
-      <div style="display:flex; gap:7px;">
-        <button class="btn" style="flex:1;" onclick="showToast('Message drawer opens for ${p.name} in live app!')">Message Pro</button>
-        <button class="btn-ghost" onclick="showToast('Saved ${p.name} to Barn Contacts!')">Save</button>
+      <div class="item-meta">${p.note}</div>
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" onclick="openMessagePro('${p.name.replace(/'/g, "\\'")}', '${p.role}')">Message Pro</button>
+        <button class="btn-ghost" onclick="toggleFavPro('${p.name.replace(/'/g, "\\'")}')">${p.fav ? "★ Saved" : "☆ Save"}</button>
       </div>
     </div>
-  `).join('') || '<p class="sub" style="text-align:center;">No matching pros in demo list.</p>';
+  `).join("") || '<p class="sub" style="text-align:center;">No matching pros in demo list.</p>';
 }
 
+function toggleFavPro(name) {
+  const p = PROS.find(x => x.name === name);
+  if (!p) return;
+  p.fav = !p.fav;
+  renderPros();
+  showToast(p.fav ? `Saved ${p.name} to Barn Contacts` : `Removed ${p.name} from favorites`);
+}
+
+function openMessagePro(name, role) {
+  openModal(`
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">DIRECT BARN MESSAGE • ${role}</div>
+        <h2 class="section-title">${name}</h2>
+      </div>
+      <button class="btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <p class="sub">Send a quick booking note or attach ${HORSES[activeHorseIdx].name}'s pre-visit sheet.</p>
+    <textarea id="proMsgText" rows="3" placeholder="Hi! Looking to schedule an appointment for ${HORSES[activeHorseIdx].name} next week..."></textarea>
+    <div class="btn-row">
+      <button class="btn" style="flex:1;" onclick="closeModal(); showToast('Message sent to ${name}! (Demo)')">Send Message</button>
+      <button class="btn-ghost" onclick="closeModal(); openTab('health','vet'); buildVetSheet();">Attach Vet Sheet</button>
+    </div>
+  `);
+}
+
+function addPro() {
+  const name = document.getElementById("npName").value.trim();
+  const role = document.getElementById("npRole").value;
+  const note = document.getElementById("npNote").value.trim() || "Local equine specialist";
+  if (!name) return showToast("Enter a pro name first");
+  PROS.unshift({ name, role, dist: "Local", rating: "New", note, fav: true });
+  document.getElementById("npName").value = "";
+  document.getElementById("npNote").value = "";
+  toggleBox("addProBox");
+  renderPros();
+  showToast("Pro added to demo directory!");
+}
+
+/* ---- SHOWS, BRAGS & HAUL-BUDDY ---- */
 function renderShows() {
-  document.getElementById('showList').innerHTML = SHOWS.map((s, i) => `
-    <div class="brag-card">
-      <span class="ribbon">${s.badge}</span>
-      <div style="font-weight:800; font-size:0.95rem; margin-bottom:3px;">${s.title}</div>
-      <div class="pro-meta" style="margin-bottom:8px;">${s.meta}</div>
+  document.getElementById("showList").innerHTML = SHOWS.map((s, i) => `
+    <div class="item-card">
+      <span class="tag" style="margin-bottom:6px;">${s.badge}</span>
+      <div class="item-title" style="margin-bottom:3px;">${s.title}</div>
+      <div class="item-meta">${s.meta}</div>
       <button class="btn-ghost" onclick="likeShow(${i})">👏 Cheer (${s.likes})</button>
     </div>
-  `).join('');
+  `).join("");
 }
 
 function likeShow(i) {
   SHOWS[i].likes++;
   renderShows();
-  showToast('Cheered!');
+  showToast("Cheered!");
 }
 
-selectZone('belly');
+function addBrag() {
+  const title = document.getElementById("nbTitle").value.trim();
+  const meta = document.getElementById("nbMeta").value.trim() || "Just posted from the barn!";
+  if (!title) return showToast("Enter your barn win headline");
+  SHOWS.unshift({ badge: "🏆 NEW BARN WIN", title, meta, likes: 1 });
+  document.getElementById("nbTitle").value = "";
+  document.getElementById("nbMeta").value = "";
+  toggleBox("addBragBox");
+  renderShows();
+  showToast("Posted to Bragging Rights!");
+}
+
+function renderHauls() {
+  document.getElementById("haulList").innerHTML = HAULS.map((h, i) => `
+    <div class="item-card">
+      <div class="item-top">
+        <div>
+          <div class="eyebrow">${h.driver}</div>
+          <div class="item-title">${h.dest}</div>
+        </div>
+        <span class="tag tag-green">${h.cost}</span>
+      </div>
+      <div class="item-meta">${h.rig}</div>
+      <button class="${h.requested ? "btn-ghost" : "btn"}" style="width:100%;" onclick="toggleHaulReq(${i})">
+        ${h.requested ? "✓ Spot Requested (Tap to Cancel)" : "Request Open Trailer Spot"}
+      </button>
+    </div>
+  `).join("");
+}
+
+function toggleHaulReq(i) {
+  HAULS[i].requested = !HAULS[i].requested;
+  renderHauls();
+  showToast(HAULS[i].requested ? "Haul-Buddy request sent!" : "Request canceled");
+}
+
+function addHaul() {
+  const dest = document.getElementById("nhDest").value.trim();
+  const rig = document.getElementById("nhRig").value.trim() || "2-Horse Trailer • 1 Open Stall";
+  const cost = document.getElementById("nhCost").value.trim() || "Split diesel";
+  if (!dest) return showToast("Enter destination & date");
+  HAULS.unshift({ driver: "You (Open Spot)", dest, rig, cost, requested: false });
+  document.getElementById("nhDest").value = "";
+  document.getElementById("nhRig").value = "";
+  document.getElementById("nhCost").value = "";
+  toggleBox("addHaulBox");
+  renderHauls();
+  showToast("Trailer spot posted to Haul-Buddy!");
+}
+
+// Initial boot
+renderHorseContext();
+updateWeather();
+selectZone("belly");
+buildVetSheet();
+renderPlants();
+selectPlant("maple");
+renderCare();
 renderPros();
 renderShows();
+renderHauls();
 </script>
 </body>
 </html>
